@@ -106,6 +106,38 @@ The Studio filesystem (venv, models, `.env`) stays on disk.
 If `/health` fails after a reboot, re-share port 8000 in Port viewer and
 confirm `/tmp/cariospectra.log` on the Studio.
 
+## 5. Production deploy (Autoscale)
+
+In the Studio, click **Deploy** and choose **Autoscale** (serverless / best for
+most). That snapshots this Studio — do not pick Docker (the repo Dockerfile is
+still tuned for tiny hosts) or Scheduled.
+
+On the next form:
+
+- **Command**
+
+```bash
+cd /teamspace/studios/this_studio/cariospectra-api && python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+- **Port:** `8000`
+- **Health check:** `GET /health`
+- **Environment:** `LIGHT_MEMORY=false`, `INFER_IMGSZ=640`, and your Groq
+  `LLM_API_KEY` (add it as a secret — do not paste it into Git)
+
+Click **Deploy**. Wait until the status is running, then open the new
+`https://….lightning.ai` URL + `/health`.
+
+Point Expo at that new URL (it is not the old Port viewer link):
+
+```
+EXPO_PUBLIC_API_BASE_URL=https://NEW-DEPLOY-URL
+```
+
+Autoscale can sleep when idle (first scan after sleep is slow). **Always-on
+server** stays up but spends Lightning credits 24/7 — skip it unless you have
+credits to burn.
+
 ## What this Studio runs
 
 | Setting        | Value   | Why                                      |

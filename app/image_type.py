@@ -75,17 +75,19 @@ def preferred_model_for_kind(kind: str, available: set[str]) -> str:
 
 
 def _looks_like_radiograph(image_bgr: np.ndarray) -> bool:
-    """Dental X-rays have both dark background and brighter enamel, not a flat grey."""
+    """A real radiograph has tonal range (dark background + brighter enamel), not a
+    flat grey card. Kept loose on purpose so valid X-rays are never rejected."""
     gray = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2GRAY)
-    std = float(np.std(gray))
-    p10, p90 = np.percentile(gray, (10, 90))
-    return std >= 18.0 and float(p10) <= 90 and float(p90) >= 130
+    return float(np.std(gray)) >= 10.0
 
 
 def _looks_like_intraoral(image_bgr: np.ndarray) -> bool:
-    if _looks_like_ui_screenshot(image_bgr):
-        return False
-    return _has_oral_tissue(image_bgr)
+    # Only actively reject colorful UI screenshots (app icons / bookmarks), which
+    # the model would otherwise box as "caries". Real intraoral photos vary far too
+    # much in lighting and white balance to gate on tissue colour without wrongly
+    # rejecting genuine teeth — so anything that is not a screenshot is allowed
+    # through, and the model decides. (_has_oral_tissue kept for reference.)
+    return not _looks_like_ui_screenshot(image_bgr)
 
 
 def _looks_like_ui_screenshot(image_bgr: np.ndarray) -> bool:
