@@ -3,6 +3,9 @@ __pycache__/
 *.pyc
 .env
 models/*.pt
+# The two real caries models are committed via Git LFS so clones work out of the box.
+!models/caries.pt
+!models/caries_photo.pt
 models/*.onnx
 models/*.onnx.data
 !models/.gitkeep
